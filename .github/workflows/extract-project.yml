@@ -1,3 +1,4 @@
+
 name: Extract Odds Analyzer Project
 
 on:
@@ -8,7 +9,10 @@ on:
 
 permissions:
   contents: write
-  workflows: write
+
+concurrency:
+  group: extract-project-main
+  cancel-in-progress: false
 
 jobs:
   extract:
@@ -33,13 +37,12 @@ jobs:
           fi
 
           mkdir -p .project-extract
-
           unzip -q -o "$ZIP_FILE" -d .project-extract
 
           BACKEND_DIR=$(find .project-extract -type d -name backend -print -quit)
 
           if [ -z "$BACKEND_DIR" ]; then
-            echo "::error::Could not find the backend folder in the ZIP."
+            echo "::error::Could not find backend folder."
             exit 1
           fi
 
@@ -47,7 +50,7 @@ jobs:
 
           for folder in backend android web database docs; do
             if [ ! -d "$SOURCE_ROOT/$folder" ]; then
-              echo "::error::Required project folder missing: $folder"
+              echo "::error::Required folder missing: $folder"
               exit 1
             fi
           done
@@ -56,7 +59,7 @@ jobs:
 
           rsync -a \
             --exclude='.git/' \
-            --exclude='.github/workflows/extract-project.yml' \
+            --exclude='.github/workflows/' \
             "$SOURCE_ROOT/" ./
 
           rm -rf .project-extract
@@ -81,7 +84,7 @@ jobs:
 
           git add -A
 
-                              if git diff --cached --quiet; then
+          if git diff --cached --quiet; then
             echo "No new files to commit."
           else
             git commit -m "Extract Odds Analyzer rebuild project"
@@ -89,5 +92,3 @@ jobs:
             git rebase "origin/$GITHUB_REF_NAME"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
-  
-          
