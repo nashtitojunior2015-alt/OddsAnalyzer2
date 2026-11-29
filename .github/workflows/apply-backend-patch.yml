@@ -1,0 +1,51 @@
+name: Apply Backend Integration Patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.2.1"
+
+      - name: Extract and apply patch
+        run: |
+          test -f OddsAnalyzer2_Backend_Integration_Patch.zip
+          mkdir -p /tmp/odds-patch
+          unzip -q OddsAnalyzer2_Backend_Integration_Patch.zip -d /tmp/odds-patch
+          test -d /tmp/odds-patch/backend
+          cp -a /tmp/odds-patch/backend/. backend/
+
+      - name: Test backend
+        working-directory: backend
+        run: gradle test bootJar
+
+      - name: Save changes to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend
+          if git diff --cached --quiet; then
+            echo "No backend changes to commit."
+          else
+            git commit -m "Integrate API-Football backend provider"
+            git push
+          fi
+          
