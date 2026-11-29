@@ -81,10 +81,13 @@ jobs:
 
           git add -A
 
-          if git diff --cached --quiet; then
+                    if git diff --cached --quiet; then
             echo "No new files to commit."
           else
             git commit -m "Extract Odds Analyzer rebuild project"
-            git push
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
+  
           
