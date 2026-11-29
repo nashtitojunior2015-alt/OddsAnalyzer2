@@ -1,0 +1,89 @@
+name: Extract Odds Analyzer Project
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'OddsAnalyzer_Rebuild_Starter.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Verify and extract project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ZIP_FILE="OddsAnalyzer_Rebuild_Starter.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "::error::Project ZIP not found: $ZIP_FILE"
+            exit 1
+          fi
+
+          mkdir -p .project-extract
+
+          unzip -q -o "$ZIP_FILE" -d .project-extract
+
+          BACKEND_DIR=$(find .project-extract -type d -name backend -print -quit)
+
+          if [ -z "$BACKEND_DIR" ]; then
+            echo "::error::Could not find the backend folder in the ZIP."
+            exit 1
+          fi
+
+          SOURCE_ROOT=$(dirname "$BACKEND_DIR")
+
+          for folder in backend android web database docs; do
+            if [ ! -d "$SOURCE_ROOT/$folder" ]; then
+              echo "::error::Required project folder missing: $folder"
+              exit 1
+            fi
+          done
+
+          echo "Project structure verified."
+
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/workflows/extract-project.yml' \
+            "$SOURCE_ROOT/" ./
+
+          rm -rf .project-extract
+
+      - name: Verify extracted folders
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for folder in backend android web database docs; do
+            test -d "$folder"
+            echo "Verified: $folder/"
+          done
+
+      - name: Commit extracted project
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No new files to commit."
+          else
+            git commit -m "Extract Odds Analyzer rebuild project"
+            git push
+          fi
+          
