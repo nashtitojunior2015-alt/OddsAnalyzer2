@@ -1,3 +1,4 @@
+
 name: Apply Backend Integration Patch
 
 on:
@@ -33,6 +34,19 @@ jobs:
           test -d /tmp/odds-patch/backend
           cp -a /tmp/odds-patch/backend/. backend/
 
+      - name: Correct probability test
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("backend/src/test/java/com/oddsanalyzer/analysis/OneXTwoAnalysisServiceTest.java")
+          s = p.read_text()
+          old = 'assertEquals(0, sum.subtract(BigDecimal.ONE).abs().compareTo(new BigDecimal("0.00001")));'
+          new = 'assertTrue(sum.subtract(BigDecimal.ONE).abs().compareTo(new BigDecimal("0.00001")) < 0);'
+          if old not in s:
+              raise SystemExit("Expected test assertion was not found.")
+          p.write_text(s.replace(old, new))
+          PY
+
       - name: Test backend
         working-directory: backend
         run: gradle test bootJar
@@ -48,4 +62,3 @@ jobs:
             git commit -m "Integrate API-Football backend provider"
             git push
           fi
-          
