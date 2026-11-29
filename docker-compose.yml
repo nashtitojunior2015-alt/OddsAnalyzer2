@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: odds-analyzer-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-odds_analyzer}
+      POSTGRES_USER: ${POSTGRES_USER:-odds_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_locally}
+    ports:
+      - "5432:5432"
+    volumes:
+      - odds_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odds_user} -d ${POSTGRES_DB:-odds_analyzer}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  odds_postgres_data:

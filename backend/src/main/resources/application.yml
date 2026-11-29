@@ -1,0 +1,36 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: odds-analyzer-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/odds_analyzer}
+    username: ${SPRING_DATASOURCE_USERNAME:odds_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:change_me_locally}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+odds:
+  provider: ${ODDS_PROVIDER:disabled}
+  api-key: ${ODDS_PROVIDER_API_KEY:}
+  collection:
+    enabled: false
+    market: 1X2
+    live: false
