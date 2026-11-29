@@ -23,7 +23,7 @@ class OneXTwoAnalysisServiceTest {
             .add(result.fairDrawProbability())
             .add(result.fairAwayProbability());
 
-        assertEquals(0, sum.subtract(BigDecimal.ONE).abs().compareTo(new BigDecimal("0.00001")));
+        assertTrue(sum.subtract(BigDecimal.ONE).abs().compareTo(new BigDecimal("0.00001")) < 0);
         assertTrue(result.expectedValue().compareTo(BigDecimal.ZERO) > 0);
     }
 

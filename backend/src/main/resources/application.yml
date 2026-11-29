@@ -28,8 +28,8 @@ management:
       show-details: never
 
 odds:
-  provider: ${ODDS_PROVIDER:disabled}
-  api-key: ${ODDS_PROVIDER_API_KEY:}
+  provider: ${ODDS_PROVIDER:api-football}
+  api-key: ${API_FOOTBALL_KEY:${ODDS_PROVIDER_API_KEY:}}
   collection:
     enabled: false
     market: 1X2
