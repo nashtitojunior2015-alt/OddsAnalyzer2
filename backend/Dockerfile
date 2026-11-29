@@ -1,5 +1,15 @@
-FROM eclipse-temurin:21-jre
+
+FROM gradle:9.2.1-jdk21 AS build
+
 WORKDIR /app
-COPY build/libs/odds-analyzer-backend-0.1.0.jar app.jar
+COPY . .
+RUN gradle clean bootJar --no-daemon
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+COPY --from=build /app/build/libs/*.jar app.jar
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
